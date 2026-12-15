@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Daftar Produk{% endblock %}
+
+{% block content %}
+<section class="hero-card">
+    <div class="hero-top">
+        <div>
+            <h1>Katalog Produk</h1>
+            <p class="hero-desc">Cari produk dan lihat ketersediaan stok. Produk dikelola melalui Django Admin.</p>
+        </div>
+        <span class="badge-count">Total: {{ total }} produk</span>
+    </div>
+
+    <form action="/" method="GET" class="query-toolbar">
+        <input type="search" name="q" value="{{ search_query }}" placeholder="Cari nama produk...">
+        <select name="sort" aria-label="Urutkan produk">
+            <option value="name" {% if sort_order == 'name' %}selected{% endif %}>Nama</option>
+            <option value="price" {% if sort_order == 'price' %}selected{% endif %}>Harga terendah</option>
+            <option value="-price" {% if sort_order == '-price' %}selected{% endif %}>Harga tertinggi</option>
+        </select>
+        <button type="submit" class="btn-primary">Terapkan</button>
+        {% if search_query or sort_order != 'name' %}
+            <a href="/" class="btn-secondary">Reset</a>
+        {% endif %}
+    </form>
+</section>
+
+<div class="post-grid">
+    {% for item in products %}
+    <article class="post-card">
+        <div class="post-meta">
+            <span class="badge-cat">Stok: {{ item.stock }}</span>
+            <span class="meta-date">{{ item.created_at|date:"d M Y" }}</span>
+        </div>
+        <h2><a href="{% url 'product_detail' slug=item.slug %}">{{ item.name }}</a></h2>
+        <p class="post-excerpt">{{ item.description|truncatewords:24 }}</p>
+        <div class="post-footer">
+            <strong>Rp{{ item.price|floatformat:2 }}</strong>
+            <a href="{% url 'product_detail' slug=item.slug %}" class="read-more">Detail &rarr;</a>
+        </div>
+    </article>
+    {% empty %}
+    <div class="empty-state">
+        <h3>Belum ada produk</h3>
+        <p>Tambahkan produk melalui <a href="/admin/"><strong>Panel Admin</strong></a>, lalu muat ulang halaman ini.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
